@@ -14,5 +14,6 @@ nbclient>=0.10
 nbformat>=5.10
 ipykernel>=6.29
 
-# Optional: rebuild the PDF report from report/source/
+# Optional: rebuild the PDF report (python report/source/build.py)
+# pillow>=10
 # playwright>=1.48   (then: python -m playwright install chromium)

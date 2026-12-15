@@ -13,6 +13,8 @@
 
 **[📄 Read the report (PDF, 6 pages)](report/CICIDS2017_SOC_Analytics_Report.pdf)** · **[📊 Live Power BI dashboard](https://app.powerbi.com/view?r=eyJrIjoiYTlkN2EwNTAtMjQzOC00ZDUxLWFkODUtYTc3MGVjZjYzMmMyIiwidCI6IjdhZjM4YmQ0LWRhMDktNGNhZC1iODcwLTA2MTdhMmRmNTRkNCIsImMiOjl9)** · **[📓 Main notebook](notebooks/01_soc_analytics_cicids2017.ipynb)**
 
+<a href="report/CICIDS2017_SOC_Analytics_Report.pdf"><img src="docs/images/report_pages.jpg" width="92%" alt="The six pages of the project report"></a>
+
 </div>
 
 ---
@@ -37,9 +39,11 @@ Using the public **CICIDS2017** benchmark (Canadian Institute for Cybersecurity)
 
 ## 🏗️ Architecture
 
-<p align="center"><img src="docs/images/architecture.png" width="90%" alt="Four-layer analytics architecture"></p>
+<p align="center"><img src="docs/images/architecture.png" width="88%" alt="Isometric data journey: capture, clean, analyse, visualise, decide"></p>
 
-The analysis is organised in **three tiers**, each building on the previous one:
+The project is built as a staircase of five stations, each with one responsibility and one artefact: **capture** (CICFlowMeter turns packets into labelled flows) → **clean** (SQL / DuckDB merges 8 daily files into one 2.52 M-row table) → **analyse** (Python notebooks) → **visualise** (Power BI) → **decide** (the SOC analyst). Any station can be re-run without touching the others.
+
+The analysis itself is organised in **three tiers**, each building on the previous one:
 
 | Tier | Question | What was done |
 |---|---|---|
@@ -49,12 +53,13 @@ The analysis is organised in **three tiers**, each building on the previous one:
 
 ## 🔍 Key insight: every attack leaves a fingerprint
 
-<p align="center"><img src="docs/images/signature_heatmap.png" width="80%" alt="Behavioural signature heatmap"></p>
+<p align="center"><img src="docs/images/attack_fingerprints.png" width="88%" alt="Radar fingerprints of the six traffic classes against the benign baseline"></p>
 
 - **DoS/DDoS:** the longest flows (~51 s, 4× normal) carrying the largest packets.
 - **Port scans:** the mirror image: ~0.15 s, one packet each way, almost no payload.
 - **Brute force:** concentrated on FTP/SSH (ports 21/22) with 4× the normal SYN-flag rate.
 - **Web attacks:** tiny, slow HTTP requests (~114 B/s), hiding in plain sight.
+- **Botnet:** short, symmetric check-ins to a command server on port 8080.
 
 Because classes are separated by *combinations* of features, a non-linear model (Random Forest) beats the linear baseline by a wide margin. That is where the operational gain comes from.
 
@@ -67,16 +72,21 @@ Two pages (**SOC Overview** and **Threat Diagnostics**) with KPI cards, DAX meas
 
 ## 💼 Business impact
 
-| For… | Value |
+<p align="center"><img src="docs/images/business_impact.png" width="92%" alt="Impact gauges and false-alert volumes of the two models"></p>
+
+On the same traffic, the selected model raises **one false alert in 200** instead of one in four. Scaled to a million benign flows, that is about **1,030 false alerts instead of 70,600**.
+
+| For… | What changes |
 |---|---|
-| **SOC analysts** | ~98 % fewer false alerts, so analyst time goes to real incidents |
-| **CISO / management** | A live view of attack mix, targeted services and detection quality |
-| **IT operations** | Evidence on which services (HTTP, FTP, SSH) to harden first |
-| **The business** | Organisations using security AI and automation extensively cut breach costs by **$1.9 M** and the breach lifecycle by **80 days** on average ([IBM Cost of a Data Breach 2025](https://www.ibm.com/reports/data-breach)) |
+| **SOC analysts** | Fewer false positives, the top detection challenge for 73 % of respondents to the SANS 2025 Detection and Response Survey. In an illustrative month of 10,000 alerts at 15 minutes per false lead, about **650 analyst hours** (four full-time analysts) go back to real incidents and threat hunting |
+| **CISO / management** | A live view of attack mix, targeted services and detection quality for risk and budget decisions |
+| **IT operations** | Port and protocol profiles show which services (HTTP, FTP, SSH) to harden first |
+| **Compliance** | Documented, reproducible detection logic and metrics as ISO 27001 / NIS2 evidence |
+| **The business** | Organisations that use security AI and automation extensively cut breach costs by **$1.9 M** and the breach lifecycle by **80 days** on average ([IBM Cost of a Data Breach 2025](https://www.ibm.com/reports/data-breach)) |
 
-The [report](report/CICIDS2017_SOC_Analytics_Report.pdf) details the impact analysis, an adoption roadmap and a critical review of limitations.
+<p align="center"><img src="docs/images/impact_sectors.png" width="92%" alt="Six sectors and the attack fingerprints that matter most to each"></p>
 
-<p align="center"><a href="report/CICIDS2017_SOC_Analytics_Report.pdf"><img src="docs/images/report_page1.png" width="45%" alt="Report cover page"></a></p>
+The [report](report/CICIDS2017_SOC_Analytics_Report.pdf) adds an adoption roadmap (collect → retrain → shadow-run → operate) and a critical review of the study's limits.
 
 ## 📁 Repository structure
 
@@ -90,7 +100,7 @@ The [report](report/CICIDS2017_SOC_Analytics_Report.pdf) details the impact anal
 │   └── data/                                 # Aggregates exported by notebook 01
 ├── report/
 │   ├── CICIDS2017_SOC_Analytics_Report.pdf  # 6-page project report
-│   └── source/                               # HTML source, charts and build scripts of the report
+│   └── source/                               # report.html, Python-drawn SVG figures (figures/) and build.py
 ├── scripts/
 │   └── run_notebooks_locally.py              # Re-runs the Colab notebooks locally, without editing them
 ├── docs/images/                              # Figures used in this README
@@ -110,6 +120,12 @@ python scripts/run_notebooks_locally.py --data data/cicids_clean.csv
 ```
 Executed copies are written to `outputs/`; the committed notebooks are never modified. See [`data/README.md`](data/README.md) for the dataset.
 
+**Rebuild the report (optional).** Every figure is drawn in Python as SVG, then the HTML report is printed to PDF:
+```bash
+pip install pillow playwright && python -m playwright install chromium
+python report/source/build.py
+```
+
 > ✅ **Verified:** in December 2026 both notebooks were re-executed end-to-end on the full 2.52 M-row dataset with zero errors. The Random Forest results and all exported aggregates matched the original outputs exactly; logistic regression matched to the third decimal.
 
 ## 🧰 Tech stack
@@ -118,8 +134,8 @@ Executed copies are written to `outputs/`; the committed notebooks are never mod
 
 ## 👤 Author
 
-**Saif Eddin Nairi**, 4th-year Cybersecurity Engineering student, EPI Sousse
-Course: *Analyse de Données* (Prof. Maissa Amless), 2025/2026
+**Saif Eddin Nairi**, Cybersecurity Engineer
+Built for the *Analyse de Données* course (Prof. Maissa Amless), Cybersecurity Engineering programme, EPI Sousse, 2025/2026.
 
 ---
 <sub>Dataset: I. Sharafaldin, A. H. Lashkari, A. A. Ghorbani, "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization", ICISSP 2018. CICIDS2017 © Canadian Institute for Cybersecurity, University of New Brunswick.</sub>
