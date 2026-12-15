@@ -1,0 +1,27 @@
+# --- Data: too large for GitHub (see data/README.md) ---
+data/*
+!data/README.md
+*.pcap
+*.pcap_ISCX.csv
+
+# --- Local-only material (course handouts, superseded files) ---
+_local_only/
+
+# --- Generated outputs ---
+outputs/
+report/source/prev/
+
+# --- Python / Jupyter ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

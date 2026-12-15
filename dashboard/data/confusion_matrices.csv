@@ -1,0 +1,9 @@
+model,actual,predicted,count,outcome
+LogReg,Benign,Benign,57930,TN
+LogReg,Benign,Attack,4403,FP
+LogReg,Attack,Benign,391,FN
+LogReg,Attack,Attack,12276,TP
+RandomForest,Benign,Benign,62269,TN
+RandomForest,Benign,Attack,64,FP
+RandomForest,Attack,Benign,54,FN
+RandomForest,Attack,Attack,12613,TP

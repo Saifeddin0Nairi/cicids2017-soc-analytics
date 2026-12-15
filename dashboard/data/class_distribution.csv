@@ -1,0 +1,7 @@
+attack_category,count,pct
+Benign,249330,83.111
+DoS/DDoS,38295,12.765
+Recon,10793,3.598
+BruteForce,1088,0.363
+WebAttack,255,0.085
+Botnet,236,0.079
